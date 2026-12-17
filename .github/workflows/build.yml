@@ -11,12 +11,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # Обновлено до v4 для устранения ошибок кэширования
+      # Обновлено до v4 и добавлена явная версия Gradle
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-          # Отключаем кэширование, если ошибки продолжатся
-          # cache-disabled: true
 
       - name: Setup Android SDK
         run: |
@@ -24,6 +22,9 @@ jobs:
           echo "$(dirname "$SDKMGR")" >> "$GITHUB_PATH"
           yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
           yes | "$SDKMGR" "platforms;android-34" "build-tools;34.0.0" "platform-tools" >/dev/null 2>&1 || true
+
+      - name: Verify Gradle
+        run: gradle --version
 
       - name: Build with script
         run: bash creat_project/sh
