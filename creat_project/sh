@@ -1,3 +1,4 @@
+import org.gradle.api.initialization.resolve.RepositoriesMode
 #!/bin/bash
 mkdir -p app/src/main/java/com/example/voicekeyboard
 mkdir -p app/src/main/res/values
@@ -230,7 +231,4 @@ override fun onEvent(eventType: Int, params: Bundle?) {}
 override fun onDestroy() { recognizer?.destroy(); recognizer = null; super.onDestroy() }
 }
 EOF
-echo "sdk.dir=$ANDROID_HOME" > local.properties
-yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
-"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1 || true
-gradle assembleDebug --no-daemon --stacktrace
+echo "sdk.dir=${ANDROID_SDK_ROOT:-$ANDROID_HOME}" > local.properties
