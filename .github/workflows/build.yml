@@ -11,14 +11,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v3
+      # Обновлено до v4 для устранения ошибок кэширования
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+          # Отключаем кэширование, если ошибки продолжатся
+          # cache-disabled: true
 
       - name: Setup Android SDK
         run: |
           SDKMGR=$(find "$ANDROID_HOME" -name sdkmanager 2>/dev/null | head -n 1)
-          echo "Found sdkmanager: $SDKMGR"
           echo "$(dirname "$SDKMGR")" >> "$GITHUB_PATH"
           yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
           yes | "$SDKMGR" "platforms;android-34" "build-tools;34.0.0" "platform-tools" >/dev/null 2>&1 || true
