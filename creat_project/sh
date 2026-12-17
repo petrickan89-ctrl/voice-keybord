@@ -1,24 +1,23 @@
-import org.gradle.api.initialization.resolve.RepositoriesMode
-#!/bin/bash
-mkdir -p app/src/main/java/com/example/voicekeyboard
-mkdir -p app/src/main/res/values
-mkdir -p app/src/main/res/xml
+override fun onReadyForSpeech(params: Bundle?) {}
+    override fun onBeginningOfSpeech() {}
+    override fun onRmsChanged(rmsdB: Float) {}
+    override fun onBufferReceived(buffer: ByteArray?) {}
+    override fun onEndOfSpeech() {}
+    override fun onPartialResults(partialResults: Bundle?) {}
+    override fun onEvent(eventType: Int, params: Bundle?) {}
 
-cat << 'EOF' > settings.gradle.kts
-pluginManagement {
-repositories {
-google()
-mavenCentral()
-gradlePluginPortal()
+    override fun onDestroy() {
+        recognizer?.destroy()
+        recognizer = null
+        super.onDestroy()
+    }
 }
-}
-dependencyResolutionManagement {
-repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-repositories {
-google()
-mavenCentral()
-}
-}
+EOF
+
+yes | sdkmanager --licenses >/dev/null 2>&1 || true
+yes | sdkmanager "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1 || true
+echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > local.properties
+gradle assembleDebug --no-daemon --stacktrace
 rootProject.name = "VoiceKeyboard"
 include(":app")
 EOF
