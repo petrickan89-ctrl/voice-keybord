@@ -1,342 +1,244 @@
 name: Build APK
-
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
-
+on: [push, workflow_dispatch]
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: '8.7'
-
-      - name: Create project files
-        run: |
-          mkdir -p app/src/main/java/com/example/voicekeyboard
-          mkdir -p app/src/main/res/values
-          mkdir -p app/src/main/res/xml
-
-          cat << 'EOF' > settings.gradle.kts
-          pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
-          }
-          dependencyResolutionManagement {
-              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-          }
-          rootProject.name = "VoiceKeyboard"
-          include(":app")
-          EOF
-
-          cat << 'EOF' > build.gradle.kts
-          plugins {
-              id("com.android.application") version "8.5.2" apply false
-              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
-          }
-          EOF
-
-          cat << 'EOF' > gradle.properties
-          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
-          android.useAndroidX=true
-          kotlin.code.style=official
-          android.nonTransitiveRClass=true
-          EOF
-
-          cat << 'EOF' > app/build.gradle.kts
-          plugins {
-              id("com.android.application")
-              id("org.jetbrains.kotlin.android")
-          }
-
-          android {
-              namespace = "com.example.voicekeyboard"
-              compileSdk = 34
-
-              defaultConfig {
-                  applicationId = "com.example.voicekeyboard"
-                  minSdk = 24
-                  targetSdk = 34
-                  versionCode = 1
-                  versionName = "1.0"
-              }
-
-              buildTypes {
-                  release {
-                      isMinifyEnabled = false
-                      proguardFiles(
-                          getDefaultProguardFile("proguard-android-optimize.txt"),
-                          "proguard-rules.pro"
-                      )
-                  }
-              }
-
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-
-              kotlinOptions {
-                  jvmTarget = "17"
-              }
-          }
-          EOF
-
-          touch app/proguard-rules.pro
-
-          cat << 'EOF' > app/src/main/AndroidManifest.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <uses-permission android:name="android.permission.RECORD_AUDIO" />
-              <application
-                  android:allowBackup="true"
-                  android:label="@string/app_name"
-                  android:supportsRtl="true"
-                  android:theme="@android:style/Theme.Material.Light.NoActionBar">
-                  <activity
-                      android:name=".MainActivity"
-                      android:exported="true">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-                  <service
-                      android:name=".VoiceKeyboardService"
+build:
+runs-on: ubuntu-latest
+steps:
+- uses: actions/checkout@v4
+- uses: actions/setup-java@v4
+with: { distribution: temurin, java-version: '17' }
+- uses: gradle/actions/setup-gradle@v3
+with: { gradle-version: '8.7' }
+- name: Create project files
+run: |
+mkdir -p app/src/main/java/com/example/voicekeyboard
+mkdir -p app/src/main/res/values
+mkdir -p app/src/main/res/xml
+cat << 'EOF' > settings.gradle.kts
+pluginManagement {
+repositories {
+google()
+mavenCentral()
+gradlePluginPortal()
+}
+}
+dependencyResolutionManagement {
+repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+repositories {
+google()
+mavenCentral()
+}
+}
+rootProject.name = "VoiceKeyboard"
+include(":app")
+EOF
+cat << 'EOF' > build.gradle.kts
+plugins {
+id("com.android.application") version "8.5.2" apply false
+id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+}
+EOF
+cat << 'EOF' > gradle.properties
+org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+android.useAndroidX=true
+kotlin.code.style=official
+android.nonTransitiveRClass=true
+EOF
+cat << 'EOF' > app/build.gradle.kts
+plugins {
+id("com.android.application")
+id("org.jetbrains.kotlin.android")
+}
+android {
+namespace = "com.example.voicekeyboard"
+compileSdk = 34
+defaultConfig {
+applicationId = "com.example.voicekeyboard"
+minSdk = 24
+targetSdk = 34
+versionCode = 1
+versionName = "1.0"
+}
+buildTypes {
+release {
+isMinifyEnabled = false
+proguardFiles(
+getDefaultProguardFile("proguard-android-optimize.txt"),
+"proguard-rules.pro"
+)
+}
+}
+compileOptions {
+sourceCompatibility = JavaVersion.VERSION_17
+targetCompatibility = JavaVersion.VERSION_17
+}
+kotlinOptions {
+jvmTarget = "17"
+}
+}
+EOF
+touch app/proguard-rules.pro
+cat << 'EOF' > app/src/main/AndroidManifest.xml
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<uses-permission android:name="android.permission.RECORD_AUDIO" />
+<application
+android:allowBackup="true"
+android:label="@string/app_name"
+android:supportsRtl="true"
+android:theme="@android:style/Theme.Material.Light.NoActionBar">
+<activity
+android:name=".MainActivity"
+android:exported="true">
+<intent-filter>
+<action android:name="android.intent.action.MAIN" />
+<category android:name="android.intent.category.LAUNCHER" />
+</intent-filter>
+</activity>
+<service
+android:name=".VoiceKeyboardService"
 android:permission="android.permission.BIND_INPUT_METHOD"
-                      android:exported="true">
-                      <intent-filter>
-                          <action android:name="android.view.InputMethod" />
-                      </intent-filter>
-                      <meta-data
-                          android:name="android.view.im"
-                          android:resource="@xml/method" />
-                  </service>
-              </application>
-          </manifest>
-          EOF
-
-          cat << 'EOF' > app/src/main/res/values/strings.xml
-          <resources>
-              <string name="app_name">Voice Keyboard</string>
-          </resources>
-          EOF
-
-          cat << 'EOF' > app/src/main/res/xml/method.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <input-method xmlns:android="http://schemas.android.com/apk/res/android"
-              android:settingsActivity="com.example.voicekeyboard.MainActivity"
-              android:supportsSwitchingToNextInputMethod="true">
-              <subtype
-                  android:label="@string/app_name"
-                  android:imeSubtypeLocale="ru_RU"
-                  android:imeSubtypeMode="keyboard" />
-          </input-method>
-          EOF
-
-          cat << 'EOF' > app/src/main/java/com/example/voicekeyboard/MainActivity.kt
-          package com.example.voicekeyboard
-
-          import android.Manifest
-          import android.app.Activity
-          import android.content.Intent
-          import android.content.pm.PackageManager
-          import android.os.Bundle
-          import android.provider.Settings
-          import android.view.inputmethod.InputMethodManager
-          import android.widget.Button
-          import android.widget.LinearLayout
-          import android.widget.TextView
-
-          class MainActivity : Activity() {
-              override fun onCreate(savedInstanceState: Bundle?) {
-                  super.onCreate(savedInstanceState)
-
-                  if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
-                      != PackageManager.PERMISSION_GRANTED
-                  ) {
-                      requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1)
-                  }
-
-                  val layout = LinearLayout(this).apply {
-                      orientation = LinearLayout.VERTICAL
-                      setPadding(48, 48, 48, 48)
-                  }
-
-                  layout.addView(TextView(this).apply {
-                      text = "1. Разреши микрофон.\n2. Включи Voice Keyboard в настройках ввода.\n3. Выбери Voice Keyboard.\n4. В любом поле нажми Голос и говори."
-                      textSize = 18f
-                  })
-
-                  layout.addView(Button(this).apply {
-                      text = "Открыть настройки ввода"
-                      setOnClickListener {
-                          startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
-                      }
-                  })
-
-                  layout.addView(Button(this).apply {
-                      text = "Выбрать клавиатуру"
-                      setOnClickListener {
-                          val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
-                          imm.showInputMethodPicker()
-                      }
-                  })
-
-                  setContentView(layout)
-              }
-          }
-          EOF
-
-          cat << 'EOF' > app/src/main/java/com/example/voicekeyboard/VoiceKeyboardService.kt
-          package com.example.voicekeyboard
-
-          import android.Manifest
-          import android.content.Intent
-          import android.content.pm.PackageManager
-          import android.graphics.Color
-          import android.os.Bundle
-          import android.speech.RecognitionListener
-android:permission="android.permission.BIND_INPUT_METHOD"
-                      android:exported="true">
-                      <intent-filter>
-                          <action android:name="android.view.InputMethod" />
-                      </intent-filter>
-                      <meta-data
-                          android:name="android.view.im"
-                          android:resource="@xml/method" />
-                  </service>
-              </application>
-          </manifest>
-          EOF
-
-          cat << 'EOF' > app/src/main/res/values/strings.xml
-          <resources>
-              <string name="app_name">Voice Keyboard</string>
-          </resources>
-          EOF
-
-          cat << 'EOF' > app/src/main/res/xml/method.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <input-method xmlns:android="http://schemas.android.com/apk/res/android"
-              android:settingsActivity="com.example.voicekeyboard.MainActivity"
-              android:supportsSwitchingToNextInputMethod="true">
-              <subtype
-                  android:label="@string/app_name"
-                  android:imeSubtypeLocale="ru_RU"
-                  android:imeSubtypeMode="keyboard" />
-          </input-method>
-          EOF
-
-          cat << 'EOF' > app/src/main/java/com/example/voicekeyboard/MainActivity.kt
-          package com.example.voicekeyboard
-
-          import android.Manifest
-          import android.app.Activity
-          import android.content.Intent
-          import android.content.pm.PackageManager
-          import android.os.Bundle
-          import android.provider.Settings
-          import android.view.inputmethod.InputMethodManager
-          import android.widget.Button
-          import android.widget.LinearLayout
-          import android.widget.TextView
-
-          class MainActivity : Activity() {
-              override fun onCreate(savedInstanceState: Bundle?) {
-                  super.onCreate(savedInstanceState)
-
-                  if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
-                      != PackageManager.PERMISSION_GRANTED
-                  ) {
-                      requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1)
-                  }
-
-                  val layout = LinearLayout(this).apply {
-                      orientation = LinearLayout.VERTICAL
-                      setPadding(48, 48, 48, 48)
-                  }
-
-                  layout.addView(TextView(this).apply {
-                      text = "1. Разреши микрофон.\n2. Включи Voice Keyboard в настройках ввода.\n3. Выбери Voice Keyboard.\n4. В любом поле нажми Голос и говори."
-                      textSize = 18f
-                  })
-
-                  layout.addView(Button(this).apply {
-                      text = "Открыть настройки ввода"
-                      setOnClickListener {
-                          startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
-                      }
-                  })
-
-                  layout.addView(Button(this).apply {
-                      text = "Выбрать клавиатуру"
-                      setOnClickListener {
-                          val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
-                          imm.showInputMethodPicker()
-                      }
-                  })
-
-                  setContentView(layout)
-              }
-          }
-          EOF
-
-          cat << 'EOF' > app/src/main/java/com/example/voicekeyboard/VoiceKeyboardService.kt
-          package com.example.voicekeyboard
-
-          import android.Manifest
-          import android.content.Intent
-          import android.content.pm.PackageManager
-          import android.graphics.Color
-          import android.os.Bundle
-          import android.speech.RecognitionListener
+android:exported="true">
+<intent-filter>
+<action android:name="android.view.InputMethod" />
+</intent-filter>
+<meta-data
+android:name="android.view.im"
+android:resource="@xml/method" />
+</service>
+</application>
+</manifest>
+EOF
+cat << 'EOF' > app/src/main/res/values/strings.xml
+<resources>
+<string name="app_name">Voice Keyboard</string>
+</resources>
+EOF
+cat << 'EOF' > app/src/main/res/xml/method.xml
+<?xml version="1.0" encoding="utf-8"?>
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+android:settingsActivity="com.example.voicekeyboard.MainActivity"
+android:supportsSwitchingToNextInputMethod="true">
+<subtype
+android:label="@string/app_name"
+android:imeSubtypeLocale="ru_RU"
+android:imeSubtypeMode="keyboard" />
+</input-method>
+EOF
+cat << 'EOF' > app/src/main/java/com/example/voicekeyboard/MainActivity.kt
+package com.example.voicekeyboard
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.provider.Settings
+import android.view.inputmethod.InputMethodManager
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
+class MainActivity : Activity() {
+override fun onCreate(savedInstanceState: Bundle?) {
+super.onCreate(savedInstanceState)
+if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1)
+}
+val layout = LinearLayout(this).apply {
+orientation = LinearLayout.VERTICAL
+setPadding(48, 48, 48, 48)
+}
+layout.addView(TextView(this).apply {
+text = "1. Разреши микрофон.\n2. Включи Voice Keyboard в настройках ввода.\n3. Выбери Voice Keyboard.\n4. В любом поле нажми Голос и говори."
+textSize = 18f
+})
+layout.addView(Button(this).apply {
+text = "Открыть настройки ввода"
+setOnClickListener { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }
+})
+layout.addView(Button(this).apply {
+text = "Выбрать клавиатуру"
+setOnClickListener {
+val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
+imm.showInputMethodPicker()
+}
+})
+setContentView(layout)
+}
+}
+EOF
+cat << 'EOF' > app/src/main/java/com/example/voicekeyboard/VoiceKeyboardService.kt
+package com.example.voicekeyboard
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodService
+import android.widget.Button
+import android.widget.LinearLayout
+class VoiceKeyboardService : InputMethodService(), RecognitionListener {
+private var recognizer: SpeechRecognizer? = null
+private var listening = false
+override fun onCreateInputView(): View {
+val root = LinearLayout(this).apply {
+orientation = LinearLayout.VERTICAL
+setPadding(16, 16, 16, 16)
+setBackgroundColor(Color.DKGRAY)
+}
+val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+row.addView(Button(this).apply { text = "Голос"; setOnClickListener { startVoiceInput() } })
+row.addView(Button(this).apply { text = "Пробел"; setOnClickListener { currentInputConnection?.commitText(" ", 1) } })
+row.addView(Button(this).apply { text = "Назад"; setOnClickListener { currentInputConnection?.deleteSurroundingText(1, 0) } })
+row.addView(Button(this).apply { text = "Ввод"; setOnClickListener { currentInputConnection?.performEditorAction(EditorInfo.IME_ACTION_DONE) } })
+root.addView(row)
+return root
+}
+private fun startVoiceInput() {
+if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+return
+}
+if (listening) return
+recognizer?.destroy()
+recognizer = SpeechRecognizer.createSpeechRecognizer(this).apply { setRecognitionListener(this@VoiceKeyboardService) }
+val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ru-RU")
+putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+}
+listening = true
+recognizer?.startListening(intent)
+}
+override fun onResults(results: Bundle?) {
+listening = false
+val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+if (!text.isNullOrBlank()) currentInputConnection?.commitText(text, 1)
+recognizer?.destroy(); recognizer = null
+}
+override fun onError(error: Int) { listening = false; recognizer?.destroy(); recognizer = null }
 override fun onReadyForSpeech(params: Bundle?) {}
-              override fun onBeginningOfSpeech() {}
-              override fun onRmsChanged(rmsdB: Float) {}
-              override fun onBufferReceived(buffer: ByteArray?) {}
-              override fun onEndOfSpeech() {}
-              override fun onPartialResults(partialResults: Bundle?) {}
-              override fun onEvent(eventType: Int, params: Bundle?) {}
+override fun onBeginningOfSpeech() {}
+override fun onRmsChanged(rmsdB: Float) {}
+override fun onBufferReceived(buffer: ByteArray?) {}
+override fun onEndOfSpeech() {}
+override fun onPartialResults(partialResults: Bundle?) {}
+override fun onEvent(eventType: Int, params: Bundle?) {}
+override fun onDestroy() { recognizer?.destroy(); recognizer = null; super.onDestroy() }
+}
+EOF
+- name: Build debug APK
+run: |
+SDKMANAGER=ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")
+yes | "SDKMANAGER" "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1 || true
+echo "sdk.dir=latex
+{ANDROID_SDK_ROOT:-
 
-              override fun onDestroy() {
-                  recognizer?.destroy()
-                  recognizer = null
-                  super.onDestroy()
-              }
-          }
-          EOF
-
-      - name: Setup Android SDK
-        run: |
-          SDKMANAGER=$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")
-          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
-          "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1 || true
-          echo "sdk.dir=${ANDROID_SDK_ROOT:-$ANDROID_HOME}" > local.properties
-
-      - name: Build debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+ANDROID_HOME}" > local.properties
+gradle assembleDebug --no-daemon --stacktrace
+- uses: actions/upload-artifact@v4
+with: { name: app-debug, path: app/build/outputs/apk/debug/app-debug.apk }
