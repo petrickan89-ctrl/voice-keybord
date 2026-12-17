@@ -230,4 +230,5 @@ override fun onEvent(eventType: Int, params: Bundle?) {}
 override fun onDestroy() { recognizer?.destroy(); recognizer = null; super.onDestroy() }
 }
 EOF
-echo "sdk.dir=${ANDROID_SDK_ROOT:-$ANDROID_HOME}" > local.properties
+echo "sdk.dir=$ANDROID_HOME" > local.properties
+gradle assembleDebug --no-daemon --stacktrace
